@@ -1,0 +1,9 @@
+# efficient-kan has no PyPI release; pinned to a fixed commit so the KAN layer cannot change underneath the results.
+efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11
+torch>=2.3
+numpy
+pandas
+polars>=0.20
+scikit-learn
+matplotlib
+kagglehub
