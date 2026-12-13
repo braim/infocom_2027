@@ -3,9 +3,11 @@
 This repository contains the code to reproduce all tables and figures in the paper
 
 > **SPLINTER: SPLINe TransfER for Auditable Cross-Network Intrusion Detection**  
+> Seyyed Hedayati, Marius Portmann, Mahsa Baktashmotlagh, Siamak Layeghy  
+> The University of Queensland, Australia  
 > IEEE INFOCOM 2027
 
-<!-- TODO: authors and paper link -->
+<!-- TODO: paper link -->
 
 ## Setup
 
@@ -84,7 +86,7 @@ If you use this code, please cite:
 ```bibtex
 @inproceedings{splinter2027,
   title     = {{SPLINTER}: {SPLINe} {TransfER} for Auditable Cross-Network Intrusion Detection},
-  author    = {TODO},
+  author    = {Hedayati, Seyyed and Portmann, Marius and Baktashmotlagh, Mahsa and Layeghy, Siamak},
   booktitle = {IEEE INFOCOM 2027 - IEEE Conference on Computer Communications},
   year      = {2027}
 }

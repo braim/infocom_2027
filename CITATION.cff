@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+type: software
+title: "SPLINTER reproduction code"
+authors:
+  - family-names: "Hedayati"
+    given-names: "Seyyed"
+    affiliation: "The University of Queensland, Australia"
+  - family-names: "Portmann"
+    given-names: "Marius"
+    affiliation: "The University of Queensland, Australia"
+  - family-names: "Baktashmotlagh"
+    given-names: "Mahsa"
+    affiliation: "The University of Queensland, Australia"
+  - family-names: "Layeghy"
+    given-names: "Siamak"
+    affiliation: "The University of Queensland, Australia"
+repository-code: "https://github.com/braim/infocom_2027"
+preferred-citation:
+  type: conference-paper
+  title: "SPLINTER: SPLINe TransfER for Auditable Cross-Network Intrusion Detection"
+  authors:
+    - family-names: "Hedayati"
+      given-names: "Seyyed"
+      affiliation: "The University of Queensland, Australia"
+    - family-names: "Portmann"
+      given-names: "Marius"
+      affiliation: "The University of Queensland, Australia"
+    - family-names: "Baktashmotlagh"
+      given-names: "Mahsa"
+      affiliation: "The University of Queensland, Australia"
+    - family-names: "Layeghy"
+      given-names: "Siamak"
+      affiliation: "The University of Queensland, Australia"
+  collection-title: "IEEE INFOCOM 2027 - IEEE Conference on Computer Communications"
+  conference:
+    name: "IEEE INFOCOM 2027"
+  year: 2027
