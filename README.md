@@ -91,3 +91,7 @@ If you use this code, please cite:
   year      = {2027}
 }
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).

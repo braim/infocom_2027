@@ -15,6 +15,7 @@ authors:
   - family-names: "Layeghy"
     given-names: "Siamak"
     affiliation: "The University of Queensland, Australia"
+license: MIT
 repository-code: "https://github.com/braim/infocom_2027"
 preferred-citation:
   type: conference-paper
