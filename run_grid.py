@@ -1,5 +1,4 @@
-"""Reproduce the main results table, the ablation tables (Tables 3 and 4) and the
-KAN figures.
+"""Reproduce Tables 1-5 and the KAN figures.
 
 Each (architecture, source) config is re-seeded independently, so configs can be
 run separately (e.g. on different GPUs) and give the same numbers as one full
@@ -10,6 +9,7 @@ Examples:
     python run_grid.py                                   # everything
     python run_grid.py --arch kan --source CICIDS2018    # one config
     python run_grid.py --skip-existing                   # resume after a crash
+    python run_grid.py --pool-size 50                    # 50-flow rows of Table 3
 """
 import argparse
 import os
@@ -27,8 +27,10 @@ def parse_args():
                    help='1 = spline-only CTTA is the headline mode (paper default)')
     p.add_argument('--sample-n', type=int, default=None,
                    help='rows sampled per dataset (default: config value, 1,000,000)')
+    p.add_argument('--pool-size', type=int, default=None,
+                   help='labelled target flows (default: 100); outputs go to a separate folder')
     p.add_argument('--out-dir', default=None,
-                   help='default: results/spline_only or results/full')
+                   help='default: results/spline_only or results/full, plus _pool<N> with --pool-size')
     p.add_argument('--skip-existing', action='store_true',
                    help='skip configs whose CSV already exists')
     return p.parse_args()
@@ -43,6 +45,8 @@ def main():
     os.environ['NIDS_SPLINE_TRUE'] = str(args.spline_true)
     if args.sample_n is not None:
         os.environ['NIDS_SAMPLE_N'] = str(args.sample_n)
+    if args.pool_size is not None:
+        os.environ['NIDS_POOL_SIZE'] = str(args.pool_size)
     if args.out_dir is not None:
         os.environ['NIDS_OUT_DIR'] = args.out_dir
 
@@ -90,7 +94,8 @@ def main():
         print(results_df.to_string())
     ablation_df = merge(abl_dir)
     if ablation_df is not None:
-        ablation_df = ablation_df[['Architecture', 'Source', 'Target', 'Table', 'Config', 'F1']]
+        ablation_df = ablation_df.reindex(columns=['Architecture', 'Source', 'Target',
+                                                   'Table', 'Config', 'F1', 'F1 final'])
         ablation_df.to_csv(os.path.join(OUT_DIR, 'ablation_results.csv'), index=False)
         print(ablation_df.to_string())
 

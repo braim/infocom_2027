@@ -41,8 +41,9 @@ def pretrain_source(model, loader, epochs, device):
               f'Acc: {correct/total:.4f}')
 
 
-def evaluate(model, loader, device, desc='Eval'):
-    """Evaluate using classifier head — argmax of logits."""
+def evaluate(model, loader, device, desc='Eval', return_acc=False):
+    """Evaluate using classifier head — argmax of logits. Returns F1, or
+    (F1, accuracy) with return_acc=True."""
     was_training = model.training
     model.eval()
     all_preds, all_labels = [], []
@@ -58,7 +59,7 @@ def evaluate(model, loader, device, desc='Eval'):
     f1  = f1_score(labels, preds, zero_division=0)
     acc = accuracy_score(labels, preds)
     print(f'[{desc}] F1: {f1:.4f} | Acc: {acc:.4f}')
-    return f1
+    return (f1, acc) if return_acc else f1
 
 
 def get_spline_only_params(model):

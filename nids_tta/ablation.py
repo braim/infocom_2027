@@ -1,4 +1,4 @@
-"""Type B ablation (Tables 3 and 4)."""
+"""Trainable-subset and loss-term (Table 5) ablations."""
 
 import torch
 import torch.nn as nn
@@ -10,7 +10,7 @@ from .config import FEW_SHOT_W, RECON_SOURCE, RECON_W_TTA, RESTORE_PROB, TTA_LR,
 from .adaptation import SplineActivationGate, StochasticRestore, reset_loader_generator
 from .losses import labels_of, make_criterion, pool_prior, stream_entropy_loss
 from .models import CnnAEClassifier, KanAEClassifier, TabTransformerAEClassifier, get_trainable_params
-from .training import get_spline_only_params
+from .training import evaluate, get_spline_only_params
 
 
 class TypeBAblation:
@@ -112,7 +112,7 @@ class TypeBAblation:
                     x_stream = x_stream.to(dev)
 
                     # Predict-then-adapt — same protocol as run_ctta, so
-                    # Tables 3/4 stay directly comparable to the headline number.
+                    # the ablations stay directly comparable to the headline number.
                     with torch.no_grad():
                         m.eval()
                         logits_f, _, _ = m(x_stream)
@@ -156,13 +156,22 @@ class TypeBAblation:
                 for g in gates:
                     g.remove()
 
-            return f1_score(all_labels, all_preds, zero_division=0)
+            # Also score the final adapted model on the full stream. The RNG is
+            # restored so this does not change the configs that run after it.
+            rng = torch.get_rng_state()
+            cuda_rng = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+            final_f1 = evaluate(m, s_loader, dev, desc=f'Ablation FINAL {target_name}')
+            torch.set_rng_state(rng)
+            if cuda_rng is not None:
+                torch.cuda.set_rng_state_all(cuda_rng)
+
+            return f1_score(all_labels, all_preds, zero_division=0), final_f1
 
         def run_experiments_for_target(m, t_name, s_loader, p_loader):
             print('\n' + '=' * 80)
             print(f'ABLATION B TARGET: {t_name}')
             print('=' * 60)
-            print('Table 3 — Trainable subset ablation')
+            print('Trainable-subset ablation')
             print('=' * 60)
             table3_order = [
                 ('spline_only',      'Spline-only'),
@@ -172,14 +181,14 @@ class TypeBAblation:
                 ('last_layer_full',  'Last KAN layer (incl. base path)'),
                 ('full',             'Norm + classifier + last layer'),
             ]
-            t3 = {}
+            t3, t3_final = {}, {}
             for key, label in table3_order:
                 m.load_state_dict(model_state)
-                t3[key] = run_ctta_ablate(m, s_loader, p_loader, device, trainable=key)
+                t3[key], t3_final[key] = run_ctta_ablate(m, s_loader, p_loader, device, trainable=key)
                 print(f'  {label:35s}  F1 = {t3[key]:.4f}')
 
             print('\n' + '=' * 60)
-            print('Table 4 — Loss-term ablation (spline-only)')
+            print('Loss-term ablation (spline-only)')
             print('=' * 60)
             loss_configs = [
                 ('CE + ent + recon',      True,  True,  True),
@@ -188,28 +197,28 @@ class TypeBAblation:
                 ('CE only',               True,  False, False),  # recon's contribution
                 ('ent only (TENT-like)',  False, True,  False),
             ]
-            t4 = {}
+            t4, t4_final = {}, {}
             for name, ce, ent, recon in loss_configs:
                 m.load_state_dict(model_state)
-                t4[name] = run_ctta_ablate(m, s_loader, p_loader, device,
-                                           trainable='spline_only',
-                                           use_ce=ce, use_ent=ent, use_recon=recon)
+                t4[name], t4_final[name] = run_ctta_ablate(
+                    m, s_loader, p_loader, device, trainable='spline_only',
+                    use_ce=ce, use_ent=ent, use_recon=recon)
                 print(f'  {name:25s}  F1 = {t4[name]:.4f}')
 
             print(f'\n--- Summary for {t_name} (rounded to 2 dp) ---')
-            print('Table 3:')
+            print('Trainable subset:')
             for key, label in table3_order:
                 print(f'  {label:35s} {t3[key]:.2f}')
-            print('Table 4:')
+            print('Loss terms:')
             for name, *_ in loss_configs:
                 print(f'  {name:25s} {t4[name]:.2f}')
             print('=' * 80)
 
             # Return structured rows for persistence
-            rows = [{'Target': t_name, 'Table': 'T3-trainable', 'Config': label,
-                     'F1': t3[key]} for key, label in table3_order]
-            rows += [{'Target': t_name, 'Table': 'T4-loss', 'Config': name,
-                      'F1': t4[name]} for name, *_ in loss_configs]
+            rows = [{'Target': t_name, 'Table': 'trainable-subset', 'Config': label,
+                     'F1': t3[key], 'F1 final': t3_final[key]} for key, label in table3_order]
+            rows += [{'Target': t_name, 'Table': 'loss-terms', 'Config': name,
+                      'F1': t4[name], 'F1 final': t4_final[name]} for name, *_ in loss_configs]
             return rows
 
         try:

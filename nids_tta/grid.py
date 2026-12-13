@@ -1,4 +1,4 @@
-"""Full grid experiment (main results, Tables 3/4 ablation rows, KAN figures)."""
+"""Full grid experiment (Tables 1-5 and the KAN figures)."""
 
 import datetime
 import gc
@@ -149,8 +149,9 @@ def run_source(arch, src_name):
             # burn-in penalty of early unadapted batches, final F1 measures
             # the model CTTA actually produced. The gap between the two IS
             # the burn-in cost.
-            final_f1 = evaluate(model, stream_tgt_src_sc, device,
-                                desc=f'CTTA/{mode_name} FINAL {tgt_name}')
+            final_f1, final_acc = evaluate(model, stream_tgt_src_sc, device,
+                                           desc=f'CTTA/{mode_name} FINAL {tgt_name}',
+                                           return_acc=True)
             # Source retention — how much source performance survived
             # adaptation. Compare against src_f1_pre.
             src_after = evaluate(model, loader_src_test, device,
@@ -159,6 +160,7 @@ def run_source(arch, src_name):
                 'f1':   f1_score(labels_m, preds_m, zero_division=0),
                 'acc':  accuracy_score(labels_m, preds_m),
                 'final_f1': final_f1,
+                'final_acc': final_acc,
                 'src_after': src_after,
                 'traj': traj_m,
             }
@@ -277,6 +279,8 @@ def run_source(arch, src_name):
             'CTTA F1 final (full)':    ctta['full']['final_f1'],
             'CTTA Acc (spline)': ctta['spline']['acc'],
             'CTTA Acc (full)':   ctta['full']['acc'],
+            'CTTA Acc final (spline)': ctta['spline']['final_acc'],
+            'CTTA Acc final (full)':   ctta['full']['final_acc'],
             'Scratch Few-Shot F1':    scratch.get('fs'),
             'Scratch CTTA F1 stream': scratch.get('stream'),
             'Scratch CTTA F1 final':  scratch.get('final'),

@@ -1,6 +1,6 @@
 # SPLINTER — Reproduction Code
 
-This repository contains the code to reproduce all tables and figures in the paper
+This repository contains the reproduction code for the paper
 
 > **SPLINTER: SPLINe TransfER for Auditable Cross-Network Intrusion Detection**  
 > Seyyed Hedayati, Marius Portmann, Mahsa Baktashmotlagh, Siamak Layeghy  
@@ -25,14 +25,28 @@ To run in Colab instead, open [`colab_reproduce.ipynb`](colab_reproduce.ipynb).
 
 ## Reproducing the results
 
-| Paper result | Command | Output (in `results/spline_only/`) |
-|---|---|---|
-| Main results table | `python run_grid.py` | `grid_results.csv` |
-| Ablation tables (Tables 3 and 4) | `python run_grid.py` (same run) | `ablation_results.csv` |
-| Figures: logit separation, spline activations, adaptation trajectories | `python run_grid.py` (same run) | `figures/*.pdf` |
-| Sequential CTTA | `python run_sequential.py` | `sequential_results.csv` |
+```bash
+python run_grid.py                  # Tables 1, 2, 4, 5, the 100-flow rows of Table 3, KAN figures
+python run_grid.py --pool-size 50   # the 50-flow rows of Table 3
+python run_consolidation.py         # Tables 6 and 7
+```
 
-<!-- TODO: replace "Main results table" etc. with the paper's table/figure numbers -->
+Outputs go to `results/spline_only/`, except the `--pool-size 50` run, which uses `results/spline_only_pool50/`. Paths are relative to the folder you run from; use `--out-dir` to change them.
+
+| Paper | File | Columns / rows |
+|---|---|---|
+| Table 1 (datasets, in-domain F1) | `grid_results.csv` | `Src F1 pre`. Attack rates are printed in the log when each dataset loads |
+| Table 2 (cross-network adaptation) | `grid_results.csv` | Src: `Src F1 pre`; ZS: `Zero-Shot F1`; TTA: `CTTA F1 final (full)`; Acc: `CTTA Acc final (full)` |
+| Table 3 (label budget) | `grid_results.csv` of each run | Pool-only: `Few-Shot F1 (full)`; TTA: `CTTA F1 final (full)` |
+| Table 4 (trainable subset) | `grid_results.csv` | Norm + cls. + last layer: `CTTA F1 final (full)`; last layer: `CTTA F1 final (spline)` |
+| Table 5 (loss terms) | `ablation_results.csv` | `F1 final`, rows with `Table` = `loss-terms` |
+| Table 6 (weight-space consolidation) | `consolidation_results.csv` | Rows with `Source` = `CICIDS2018`. "SSR, per-flow routing" is `SSR per-flow (L0+L1)` |
+| Table 7 (Window-SSR) | `ssr_results.csv` | One row per source |
+| Figures: logit separation, spline activations, adaptation trajectories | `figures/*.pdf` | From `run_grid.py` |
+
+Tables 3, 4 and 5 report the mean over the six source→target pairs. The paper's MLP-AE is `cnn` in the code and TabTr. is `tab`. In the CSVs, `(spline)` means "last encoder layer only": the spline coefficients for the KAN, the whole last layer for the other two.
+
+`run_consolidation.py` also saves source/target weight interpolation (`interpolation_results.csv`), router accuracy by window size (`ssr_window_accuracy.csv`) and a domain-switching stream plot (`figures/ssr_switch_*.pdf`). `run_sequential.py` runs an additional experiment that is not in the paper's tables: adapting to two domains in sequence without a reset (`sequential_results.csv`).
 
 `run_grid.py` runs 3 architectures (KAN, CNN, TabTransformer) × 3 source datasets, each adapted to the other two datasets. Every (architecture, source) config is re-seeded independently, so you can run configs separately and get the same numbers as a full run:
 
@@ -59,9 +73,10 @@ The LaTeX snippets for each figure are printed to stdout as the figures are gene
 ## Repository layout
 
 ```
-run_grid.py            main results, ablation tables, figures
-run_sequential.py      sequential CTTA results
-colab_reproduce.ipynb  Colab front end for the two scripts
+run_grid.py            Tables 1-5 and KAN figures
+run_consolidation.py   Tables 6 and 7
+run_sequential.py      sequential CTTA (additional experiment)
+colab_reproduce.ipynb  Colab front end for the scripts
 nids_tta/
   config.py            all hyperparameters
   data.py              dataset download, feature engineering, loaders
@@ -73,7 +88,8 @@ nids_tta/
   training.py          source pre-training, evaluation, zero-shot baseline
   ctta.py              run_ctta (few-shot layer-selective CTTA)
   baselines.py         few-shot baseline
-  ablation.py          Type B ablation
+  ablation.py          trainable-subset and loss-term ablations
+  consolidation.py     weight merging, SSR, joint-pool baseline
   viz.py               figures
   grid.py              one (architecture, source) config of the grid
   sequential.py        sequential CTTA

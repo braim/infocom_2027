@@ -1,6 +1,6 @@
 """Experiment configuration. Values here are the ones used in the paper.
 
-SPLINE_TRUE, SAMPLE_N and OUT_DIR can be overridden from the run scripts
+SPLINE_TRUE, SAMPLE_N, POOL_SIZE and OUT_DIR can be overridden from the run scripts
 (they set NIDS_* environment variables before this module is imported)."""
 
 import os
@@ -49,6 +49,9 @@ SCRATCH_BASELINE = True      # Also run few-shot and CTTA from a RANDOM
                              # form of this baseline. Quantifies the value of
                              # source pretraining.
 MIN_POOL_SIZE   = 100        # Hard floor so the pool never collapses
+POOL_SIZE       = int(os.environ.get('NIDS_POOL_SIZE', 0))   # --pool-size
+if POOL_SIZE:                # exact pool size instead of the ratio above
+    FEW_SHOT_RATIO, MIN_POOL_SIZE = 0.0, POOL_SIZE
 FEW_SHOT_W      = 1.0        # supervised CE weight during CTTA
 TTA_LR          = 1e-2       # higher lr is fine — only norm params updated
 TTA_STEPS       = 1
@@ -123,6 +126,7 @@ DATASETS = {
 
 # ── Outputs ───────────────────────────────────────────────────────────────────
 OUT_DIR = os.environ.get('NIDS_OUT_DIR',
-                         os.path.join('results', 'spline_only' if SPLINE_TRUE else 'full'))
+                         os.path.join('results', ('spline_only' if SPLINE_TRUE else 'full')
+                                      + (f'_pool{POOL_SIZE}' if POOL_SIZE else '')))
 FIG_DIR = os.path.join(OUT_DIR, 'figures')
 os.makedirs(FIG_DIR, exist_ok=True)
